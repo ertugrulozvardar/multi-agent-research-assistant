@@ -260,6 +260,10 @@ class DokumanDeposu:
             })
         return bulunanlar
 
+    def dosyalar(self) -> list[str]:
+        kayitlar = self.koleksiyon.get(include=["metadatas"])
+        return sorted({m["dosya"] for m in kayitlar["metadatas"]})
+
     def referans_dondu_mu(self, ref: str) -> bool:
         return ref.strip() in self.dondurulen_referanslar
 
@@ -268,3 +272,24 @@ class DokumanDeposu:
         dosyalar = sorted({m["dosya"] for m in kayitlar["metadatas"]})
         return (f"strateji {self.strateji}, {len(kayitlar['ids'])} parça, {len(dosyalar)} dosya: "
                 f"{', '.join(dosyalar) or '-'}")
+
+
+def dokumani_kaldir(dosya_adi: str, klasor: str = DB_KLASORU) -> int:
+    """Bir dosyanın parçalarını TÜM strateji koleksiyonlarından siler.
+
+    Neden hepsinden? Ölçüm programı v1/v2/v3 koleksiyonlarını ayrı ayrı kullanıyor.
+    Eski bir sürüm birinde kalırsa, aramada yeni sürümle yarışır ve sonuçları bozar.
+    """
+    istemci = chromadb.PersistentClient(path=klasor)
+    silinen = 0
+    for strateji in STRATEJILER:
+        ad = "dokumanlar" if strateji == "v1" else f"dokumanlar_{strateji}"
+        try:
+            koleksiyon = istemci.get_collection(ad)
+        except Exception:
+            continue  # bu strateji hiç kullanılmamış
+        mevcut = koleksiyon.get(where={"dosya": dosya_adi})
+        if mevcut["ids"]:
+            koleksiyon.delete(ids=mevcut["ids"])
+            silinen += len(mevcut["ids"])
+    return silinen

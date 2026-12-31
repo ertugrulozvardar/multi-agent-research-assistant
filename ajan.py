@@ -142,8 +142,13 @@ class Agent:
         max_tur: int = 8,
         efor: str | None = None,
         cikti_semasi: type[BaseModel] | None = None,
+        olay: Callable[[str, str, str, dict], None] | None = None,
     ):
         self.ad = ad
+        # olay: Ajanın her adımını (LLM çağrısı, arama, araç, uyarı) dışarıya
+        # bildiren fonksiyon. Terminalde sadece print edilir; arayüz bu
+        # fonksiyonu vererek adımları canlı olarak ekranda gösterir.
+        self.olay = olay
         self.rol = rol
         self.model = model or VARSAYILAN_MODEL
         # max_tokens bir ÜST SINIR, harcama değil: kullanılmayan token ödenmez.
@@ -214,19 +219,28 @@ class Agent:
         self.dusunme_token += dusunme
         self.arama_sayisi += arama
 
-        print(
-            f"   [{self.ad}] girdi={yanit.usage.input_tokens} "
-            f"çıktı={yanit.usage.output_tokens} (düşünme={dusunme}) "
-            f"arama={arama} bitiş={yanit.stop_reason}"
+        self._bildir(
+            "cagri",
+            f"girdi={yanit.usage.input_tokens} çıktı={yanit.usage.output_tokens} "
+            f"(düşünme={dusunme}) arama={arama} bitiş={yanit.stop_reason}",
+            girdi=yanit.usage.input_tokens, cikti=yanit.usage.output_tokens,
+            dusunme=dusunme, arama=arama, bitis=yanit.stop_reason,
         )
         return yanit
+
+    def _bildir(self, tur: str, mesaj: str, **veri) -> None:
+        """Bir olayı terminale yazar ve (varsa) dinleyiciye iletir."""
+        isaret = {"web_arama": "🔎 ", "arac": "🔧 ", "uyari": "⚠️  "}.get(tur, "")
+        print(f"   [{self.ad}] {isaret}{mesaj}")
+        if self.olay:
+            self.olay(self.ad, tur, mesaj, veri)
 
     def _sunucu_bloklarini_isle(self, yanit) -> None:
         """Web aramalarını loglar ve görülen URL'leri toplar."""
         for blok in yanit.content:
             if blok.type == "server_tool_use":
                 sorgu = (getattr(blok, "input", None) or {}).get("query", "")
-                print(f"   [{self.ad}] 🔎 web araması: {sorgu}")
+                self._bildir("web_arama", f"web araması: {sorgu}", sorgu=sorgu)
             elif blok.type == "web_search_tool_result":
                 icerik = getattr(blok, "content", None)
                 if isinstance(icerik, list):
@@ -236,7 +250,7 @@ class Agent:
                             self.gorulen_urller.add(_url_normallestir(url))
                 else:
                     kod = getattr(icerik, "error_code", "bilinmiyor")
-                    print(f"   [{self.ad}] ⚠️  web araması hata verdi: {kod}")
+                    self._bildir("uyari", f"web araması hata verdi: {kod}")
 
     def _araci_calistir(self, blok) -> dict:
         """Modelin istediği istemci aracını çalıştırır, sonucu tool_result olarak döndürür."""
@@ -244,7 +258,7 @@ class Agent:
         girdi_ozet = json.dumps(blok.input, ensure_ascii=False)
         if len(girdi_ozet) > 120:
             girdi_ozet = girdi_ozet[:117] + "..."
-        print(f"   [{self.ad}] 🔧 {blok.name}({girdi_ozet})")
+        self._bildir("arac", f"{blok.name}({girdi_ozet})", arac=blok.name, girdi=blok.input)
 
         arac = self.araclar.get(blok.name)
         if arac is None:
@@ -260,7 +274,7 @@ class Agent:
         except Exception as hata:
             # Programı çökertmek yerine hatayı MODELE bildiriyoruz.
             # Model çoğu zaman hatayı okuyup parametreleri düzelterek tekrar dener.
-            print(f"   [{self.ad}] ⚠️  araç hatası: {hata}")
+            self._bildir("uyari", f"araç hatası: {hata}")
             return {
                 "type": "tool_result",
                 "tool_use_id": blok.id,
@@ -284,7 +298,7 @@ class Agent:
             # token'ları boşa gider. Bu yüzden varsayılan sınır baştan cömert.
             if yanit.stop_reason == "max_tokens" and limit < MAX_TOKENS_TAVANI:
                 limit = min(limit * 2, MAX_TOKENS_TAVANI)
-                print(f"   [{self.ad}] ↻ max_tokens sınırına takıldı, {limit} ile tekrar deneniyor")
+                self._bildir("uyari", f"max_tokens sınırına takıldı, {limit} ile tekrar deneniyor")
                 continue
 
             self._sunucu_bloklarini_isle(yanit)

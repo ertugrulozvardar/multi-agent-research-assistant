@@ -1,18 +1,107 @@
 {
-  "dokuman": "Ertugrul_Ozvardar_Donem_Projesi_nihai.pdf",
-  "aciklama": "Her soru için cevabın AYRINTISININ geçtiği PDF sayfaları. Sadece konuya değinen sayfalar (Öz, Giriş, içindekiler) beklenen sayfa sayılmaz.",
+  "dokuman": "Ertugrul_Ozvardar_Donem_Projesi_Teslim_Revize.pdf",
+  "aciklama": "Her soru için cevabın AYRINTISININ geçtiği PDF sayfaları. Sadece konuya değinen sayfalar (Öz, Giriş, içindekiler) beklenen sayfa sayılmaz. Sayfalar 54 sayfalık revize teslim sürümüne göredir (önceki 51 sayfalık sürümden 1-2 sayfa kaydı).",
   "sorular": [
-    {"id": "s01", "soru": "Maliyete duyarlı karar çerçevesi nedir?", "beklenen_sayfalar": [22, 23], "bolum": "2.8"},
-    {"id": "s02", "soru": "SECOM veri setinde kaç örnek ve kaç sensör değişkeni var?", "beklenen_sayfalar": [19, 20], "bolum": "2.2"},
-    {"id": "s03", "soru": "Değişken eleme adımlarından sonra SECOM'da kaç değişken kaldı?", "beklenen_sayfalar": [25], "bolum": "3.1.2"},
-    {"id": "s04", "soru": "Sızıntılı protokolde başarı neden olduğundan yüksek çıkıyor?", "beklenen_sayfalar": [27, 28], "bolum": "3.1.4"},
-    {"id": "s05", "soru": "A, B ve C doğrulama protokolleri arasındaki fark nedir?", "beklenen_sayfalar": [20], "bolum": "2.4"},
-    {"id": "s06", "soru": "Flotasyon verisinde hedef değer neden tekrar ediyor ve bu sorun nasıl çözüldü?", "beklenen_sayfalar": [28], "bolum": "3.2"},
-    {"id": "s07", "soru": "Modeller hangi basit taban yöntemlerle kıyaslandı?", "beklenen_sayfalar": [21], "bolum": "2.4"},
-    {"id": "s08", "soru": "Açıklamalar farklı tohumlarla eğitilen modellerde ne kadar tutarlı?", "beklenen_sayfalar": [35], "bolum": "3.7"},
-    {"id": "s09", "soru": "Eşik ileriye dönük seçildiğinde zayıf model ne kadar tasarruf sağlıyor?", "beklenen_sayfalar": [38, 45], "bolum": "3.8 / Sonuç"},
-    {"id": "s10", "soru": "AI4I'de maliyet oranı 20 iken eşik kaçtır ve hatalı ürünlerin yüzde kaçı yakalanır?", "beklenen_sayfalar": [38], "bolum": "3.8"},
-    {"id": "s11", "soru": "İzleme katmanı hangi durumlarda sistemin önerilerini askıya alır?", "beklenen_sayfalar": [41], "bolum": "4.1"},
-    {"id": "s12", "soru": "Rastgele ormanda kaç ağaç kullanıldı ve hiperparametreler nasıl seçildi?", "beklenen_sayfalar": [21], "bolum": "2.5"}
+    {
+      "id": "s01",
+      "soru": "Maliyete duyarlı karar çerçevesi nedir?",
+      "beklenen_sayfalar": [
+        24
+      ],
+      "bolum": "2.8"
+    },
+    {
+      "id": "s02",
+      "soru": "SECOM veri setinde kaç örnek ve kaç sensör değişkeni var?",
+      "beklenen_sayfalar": [
+        20,
+        21
+      ],
+      "bolum": "2.2"
+    },
+    {
+      "id": "s03",
+      "soru": "Değişken eleme adımlarından sonra SECOM'da kaç değişken kaldı?",
+      "beklenen_sayfalar": [
+        26
+      ],
+      "bolum": "3.1.2"
+    },
+    {
+      "id": "s04",
+      "soru": "Sızıntılı protokolde başarı neden olduğundan yüksek çıkıyor?",
+      "beklenen_sayfalar": [
+        28,
+        29
+      ],
+      "bolum": "3.1.4"
+    },
+    {
+      "id": "s05",
+      "soru": "A, B ve C doğrulama protokolleri arasındaki fark nedir?",
+      "beklenen_sayfalar": [
+        21
+      ],
+      "bolum": "2.4"
+    },
+    {
+      "id": "s06",
+      "soru": "Flotasyon verisinde hedef değer neden tekrar ediyor ve bu sorun nasıl çözüldü?",
+      "beklenen_sayfalar": [
+        29
+      ],
+      "bolum": "3.2"
+    },
+    {
+      "id": "s07",
+      "soru": "Modeller hangi basit taban yöntemlerle kıyaslandı?",
+      "beklenen_sayfalar": [
+        22
+      ],
+      "bolum": "2.4"
+    },
+    {
+      "id": "s08",
+      "soru": "Açıklamalar farklı tohumlarla eğitilen modellerde ne kadar tutarlı?",
+      "beklenen_sayfalar": [
+        36,
+        37
+      ],
+      "bolum": "3.7"
+    },
+    {
+      "id": "s09",
+      "soru": "Eşik ileriye dönük seçildiğinde zayıf model ne kadar tasarruf sağlıyor?",
+      "beklenen_sayfalar": [
+        40,
+        47
+      ],
+      "bolum": "3.8 / Sonuç"
+    },
+    {
+      "id": "s10",
+      "soru": "AI4I'de maliyet oranı 20 iken eşik kaçtır ve hatalı ürünlerin yüzde kaçı yakalanır?",
+      "beklenen_sayfalar": [
+        39,
+        40
+      ],
+      "bolum": "3.8"
+    },
+    {
+      "id": "s11",
+      "soru": "İzleme katmanı hangi durumlarda sistemin önerilerini askıya alır?",
+      "beklenen_sayfalar": [
+        43
+      ],
+      "bolum": "4.1"
+    },
+    {
+      "id": "s12",
+      "soru": "Rastgele ormanda kaç ağaç kullanıldı ve hiperparametreler nasıl seçildi?",
+      "beklenen_sayfalar": [
+        22
+      ],
+      "bolum": "2.5"
+    }
   ]
 }

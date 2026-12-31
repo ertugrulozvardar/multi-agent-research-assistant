@@ -18,19 +18,37 @@ flowchart TD
     E --> Q{Kalite eşiği}
 ```
 
+## Arayüz
+
+```bash
+streamlit run app.py
+```
+
+Tarayıcıda açılan arayüzde konu yazılır, kaynak seçilir (web, kullanıcının PDF'leri veya ikisi) ve ajanların çalışması canlı izlenir. Sonuç sekmeleri iki soruyu doğrudan cevaplar:
+
+| Sekme | Gösterdiği |
+|---|---|
+| Ajan adımları | Ajanlar işi nasıl paylaşıyor: Planlayıcı'nın alt soruları, Araştırmacı'nın aramaları ve araç çağrıları |
+| Kaynaklar | Her kaynağın doğrulama sonucu (✅ / ⚠️); doğrulanamayanlar Yazar'a gitmez |
+| Eleştirmen | Notlarla karşılaştırmalı puanlar, sorun türleri ve kalite eşiği kararı |
+| Ölçümler | Retrieval benchmark sonuçları |
+| Maliyet | Ajan bazında token, arama ve tahmini maliyet |
+
+Her çalışma `kayitlar/calismalar/` altına kaydedilir ve kenar çubuğundan API çağrısı yapmadan yeniden açılabilir.
+
 ## Ne ölçüldü?
 
 ### Retrieval benchmark (RAG'in "bulma" kalitesi)
 
-51 sayfalık bir yüksek lisans bitirme projesinden, cevabının hangi sayfada olduğu elle belirlenmiş 12 soru. Üç parçalama (chunking) stratejisi ablasyonla karşılaştırıldı ([`adim5b_retrieval_olcum.py`](adim5b_retrieval_olcum.py)):
+54 sayfalık bir yüksek lisans dönem projesinden, cevabının hangi sayfada olduğu elle belirlenmiş 12 soru. Üç parçalama (chunking) stratejisi ablasyonla karşılaştırıldı ([`adim5b_retrieval_olcum.py`](adim5b_retrieval_olcum.py)):
 
 | Strateji | Değişiklik | isabet@1 | isabet@4 | isabet@8 | MRR |
 |---|---|---|---|---|---|
-| v1 | Sayfa sayfa, karakter sayısıyla | 42% | 92% | 100% | 0,649 |
-| v2 | Parçalar kelime/cümle sınırında | 42% | **100%** | 100% | 0,674 |
-| v3 | v2 + bölüm başlığı (contextual chunk headers) | **58%** | 92% | 92% | **0,750** |
+| v1 | Sayfa sayfa, karakter sayısıyla | 33% | 92% | 92% | 0,597 |
+| v2 | Parçalar kelime/cümle sınırında | 33% | **100%** | 100% | 0,618 |
+| v3 | v2 + bölüm başlığı (contextual chunk headers) | **75%** | **100%** | 100% | **0,861** |
 
-**Bulgu:** Bölüm başlıkları sıralamayı belirgin şekilde iyileştirdi, ama başlığı içeriğini özetlemeyen bir bölümdeki cevabı ilk 8'in dışına itti. İyileştirmeler tek tek ölçülmeseydi bu gerileme görünmeyecekti. Sıradaki adım: hibrit arama (BM25 + embedding).
+**Bulgu:** Bölüm başlıkları, doğru sayfanın ilk sırada gelme oranını %33'ten %75'e çıkardı; arayüz bu yüzden v3 kullanıyor. Ancak dokümanın önceki sürümünde aynı değişiklik, başlığı içeriğini özetlemeyen bir bölümdeki cevabı ilk 8'in dışına itmişti. Aynı yöntemin iki doküman sürümünde farklı sonuç vermesi, 12 soruluk bir setten genelleme yapılmaması gerektiğini gösteriyor. Sıradaki adımlar: hibrit arama (BM25 + embedding) ve geliştirme sırasında görülmemiş sorulardan oluşan ayrı bir test seti.
 
 ### Ajan çalıştırmalarından gözlemler
 - Bir web araştırmasında kaydedilen **13 kaynağın 13'ü** gerçek arama sonuçlarıyla doğrulandı; doğrulanamayan kaynaklar Yazar'a hiç gönderilmiyor.
@@ -63,6 +81,8 @@ Proje adım adım geliştirildi; her dosya bir kavramı ekliyor.
 | `adim4_yapilandirilmis.py` | JSON + Pydantic, notlarla karşılaştıran Eleştirmen |
 | `dokuman_deposu.py`, `adim5_rag.py` | Agentic RAG: PDF → parça → embedding → ChromaDB |
 | `adim5b_retrieval_olcum.py` | Retrieval benchmark (isabet@k, MRR), parçalama ablasyonu |
+| `sistem.py` | Adımların birleşik hali: taze ajanlar, kaynak seçimi, olay kaydı, çalışma kaydı |
+| `app.py` | Streamlit arayüzü |
 
 ## Çalıştırma
 
@@ -70,9 +90,8 @@ Proje adım adım geliştirildi; her dosya bir kavramı ekliyor.
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env              # ANTHROPIC_API_KEY değerini yaz
-python adim4_yapilandirilmis.py   # web araştırması + kaynaklı rapor
-# RAG için: PDF'leri dokumanlar/ klasörüne koy
-python adim5_rag.py
+streamlit run app.py              # arayüz
+# Komut satırından: python adim4_yapilandirilmis.py (web) · python adim5_rag.py (PDF)
 ```
 
 Embedding modeli (`intfloat/multilingual-e5-small`) yerel çalışır ve Türkçe dahil çok dilli metinleri destekler. Test setindeki sorular yazarın kendi dokümanına aittir; doküman repoya dahil değildir.
@@ -86,4 +105,5 @@ Embedding modeli (`intfloat/multilingual-e5-small`) yerel çalışır ve Türkç
 - [ ] Paralel araştırmacılar
 - [ ] Sorun türüne göre geri yönlendiren düzeltme döngüsü
 - [ ] Uçtan uca eval paketi (iddia–kaynak dayanaklılığı)
-- [ ] Web arayüzü ve canlı demo
+- [x] Web arayüzü (Streamlit)
+- [ ] Canlıya alma (herkese açık demo linki)
